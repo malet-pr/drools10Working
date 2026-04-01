@@ -1,0 +1,68 @@
+package rules
+
+import org.acme.rules.model.Order;
+import org.acme.rules.model.Customer;
+import org.acme.rules.model.Customer.CustomerTier;
+import java.math.BigDecimal;
+
+global java.util.Map discountResult;
+
+
+// Bronze tier discount - 5%
+rule "Bronze Tier Discount"
+    when
+        $order : Order(totalAmount != null)
+        $customer : Customer(tier == CustomerTier.BRONZE)
+    then
+        BigDecimal discount = $order.getTotalAmount().multiply(new BigDecimal("0.05"));
+        discountResult.put("discount", discount);
+        System.out.println("Applied Bronze discount: " + discount);
+end
+
+// Silver tier discount - 10%
+rule "Silver Tier Discount"
+    when
+        $order : Order(totalAmount != null)
+        $customer : Customer(tier == CustomerTier.SILVER)
+    then
+        BigDecimal discount = $order.getTotalAmount().multiply(new BigDecimal("0.10"));
+        discountResult.put("discount", discount);
+        System.out.println("Applied Silver discount: " + discount);
+end
+
+// Gold tier discount - 15%
+rule "Gold Tier Discount"
+    when
+        $order : Order(totalAmount != null)
+        $customer : Customer(tier == CustomerTier.GOLD)
+    then
+        BigDecimal discount = $order.getTotalAmount().multiply(new BigDecimal("0.15"));
+        discountResult.put("discount", discount);
+        System.out.println("Applied Gold discount: " + discount);
+end
+
+// Platinum tier discount - 20%
+rule "Platinum Tier Discount"
+    when
+        $order : Order(totalAmount != null)
+        $customer : Customer(tier == CustomerTier.PLATINUM)
+    then
+        BigDecimal discount = $order.getTotalAmount().multiply(new BigDecimal("0.20"));
+        discountResult.put("discount", discount);
+        System.out.println("Applied Platinum discount: " + discount);
+end
+
+// High value order additional discount - ONLY for orders over $2000
+// This rule now checks if discountResult already has a discount before trying to access it
+rule "High Value Order Additional Discount"
+    when
+        $order : Order(totalAmount != null, totalAmount > new BigDecimal("2000"))
+        $discountResult : Map() from discountResult
+        eval($discountResult.containsKey("discount"))
+        $currentDiscount : BigDecimal() from $discountResult.get("discount")
+    then
+        BigDecimal additionalDiscount = $order.getTotalAmount().multiply(new BigDecimal("0.05"));
+        BigDecimal newDiscount = $currentDiscount.add(additionalDiscount);
+        discountResult.put("discount", newDiscount);
+        System.out.println("Added high value discount: " + additionalDiscount + ", new total discount: " + newDiscount);
+end

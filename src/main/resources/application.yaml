@@ -1,0 +1,8 @@
+server:
+    port: 8099
+spring:
+    application:
+        name: rules
+    kie:
+        rules:
+          locations: classpath:org.org.acme.rules/*.drl

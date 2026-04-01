@@ -1,0 +1,58 @@
+package rules
+
+import org.acme.rules.model.Order;
+import org.acme.rules.model.OrderItem;
+import org.acme.rules.model.ValidationResult;
+import java.math.BigDecimal;
+
+// Rule 1: Order must have at least one item
+rule "Order Must Have Items"
+    when
+        $order : Order(items == null || items.isEmpty())
+        $result : ValidationResult()
+    then
+        $result.addError("Order must have at least one item");
+        System.out.println("Validation failed: Order has no items");
+end
+
+// Rule 2: Order total must be positive
+rule "Order Total Amount Must Be Positive"
+    when
+        $order : Order(totalAmount != null, totalAmount <= BigDecimal.ZERO)
+        $result : ValidationResult()
+    then
+        $result.addError("Order total amount must be positive");
+        System.out.println("Validation failed: Total amount is not positive");
+end
+
+// Rule 3: Item quantities must be positive
+rule "Item Quantity Must Be Positive"
+    when
+        $order : Order(items != null && !items.isEmpty())
+        $item : OrderItem(quantity == null || quantity <= 0) from $order.getItems()
+        $result : ValidationResult()
+    then
+        $result.addError("Item " + $item.getProductId() + " has invalid quantity");
+        System.out.println("Validation failed: Item " + $item.getProductId() + " has invalid quantity");
+end
+
+// Rule 4: Item prices must be positive
+rule "Item Price Must Be Positive"
+    when
+        $order : Order(items != null && !items.isEmpty())
+        $item : OrderItem(unitPrice == null || unitPrice <= BigDecimal.ZERO) from $order.getItems()
+        $result : ValidationResult()
+    then
+        $result.addError("Item " + $item.getProductId() + " has invalid price");
+        System.out.println("Validation failed: Item " + $item.getProductId() + " has invalid price");
+end
+
+// Rule 5: Warning for large orders
+rule "Large Order Warning"
+    when
+        $order : Order(totalAmount != null, totalAmount > new BigDecimal("5000"))
+        $result : ValidationResult()
+    then
+        $result.addWarning("Large order detected. Additional approval may be required");
+        System.out.println("Validation warning: Large order detected - amount: " + $order.getTotalAmount());
+end
